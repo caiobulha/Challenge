@@ -263,6 +263,7 @@ Pedi para o ChatGPT analisar o arquivo .MD do desafio tecnico e gerar um prompt 
 Apos comparar o roadmap com o arquivo do desafio tecnico manualmente, solicitei a revisao de outra IA (Claude) para validar se o roadmap estava de acordo com o desafio, e sim, estava!
 
 ##Roadmap versao final
+Apos validar duas vezes a veracidade do roadmap, eu enviei o prompt gerado pelo Chat GPT para o Claude, com o intuito de gerar o roadmap.
 <!-- #region Roadmap -->
 # Roadmap de Implementação — Desafio Técnico: Sistema Financeiro
 
