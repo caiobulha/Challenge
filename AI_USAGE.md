@@ -809,3 +809,21 @@ Se o tempo acabar, garanta isso nessa ordem de prioridade:
 | Dia 7 | Buffer | Correções, testes manuais end-to-end, entrega |
 <!-- #endregion -->
 
+##Implementei os seguintes steps do roadmap com ajuda de IA:
+
+### 1.1 — Setup da aplicação backend 🔴
+
+### 1.2 — CRUD de recebíveis 🔴
+
+##Validei manualmente, revisando e alterando o codigo, e realziei testes manuais na aplicacao. Pedi para a IA gerar e contextualziar diversos cenarios de testes com o cURL e o resultado esperado (tanto o que deve aparecer no banco quanto a resposta que deve ser retornada pela API).
+
+##Apos realizar manualmente todos os testes criados anteriormente, notei alguns comportamentos inesperados e os corrigi
+
+### 1.3 — Sistema de câmbio 🔴
+
+##Na implementacao do sistema de cambio
+
+### 1.4 — Motor de precificação com Strategy Pattern 🔴
+
+### 1.5 — Endpoint de precificação e persistência da transação 🔴
+
