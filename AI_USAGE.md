@@ -823,6 +823,11 @@ Se o tempo acabar, garanta isso nessa ordem de prioridade:
 
 ##Pedi novamente para a IA criar cenarios de testes com contextos para eu validar manualmente. Em um dos testes (listagem de exchange rate) percebi que uma rota utilizava query parameters obrigatorios, o que NA MINHA VISAO nao faz muito sentido. A solucao que implementei foi: se nao for enviado nenhum query parameter, retorna as taxas mais recentes da tabela para cada par de moeda (ex: retorna USD -> BRL mais recente, EUR -> BRL mais recente, etc...)
 
+##Quando o roadmap foi criado, foi utilizado taxas aleatorias diferentes das do arquivo, por mais que seja apenas um exemplo, preferi alterar as taxas que o roadmap sugeriu para ficar iguais a do arquivo de desafio:
+Variações de Risco (Exemplo):*
+        * Duplicata Mercantil: Spread de 1.5% a.m.
+        * Cheque Pré-datado: Spread de 2.5% a.m.
+
 ### 1.4 — Motor de precificação com Strategy Pattern 🔴
 
 ### 1.5 — Endpoint de precificação e persistência da transação 🔴
