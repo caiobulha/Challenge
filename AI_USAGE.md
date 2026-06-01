@@ -821,7 +821,7 @@ Se o tempo acabar, garanta isso nessa ordem de prioridade:
 
 ### 1.3 — Sistema de câmbio 🔴
 
-##Na implementacao do sistema de cambio
+##Pedi novamente para a IA criar cenarios de testes com contextos para eu validar manualmente. Em um dos testes (listagem de exchange rate) percebi que uma rota utilizava query parameters obrigatorios, o que NA MINHA VISAO nao faz muito sentido. A solucao que implementei foi: se nao for enviado nenhum query parameter, retorna as taxas mais recentes da tabela para cada par de moeda (ex: retorna USD -> BRL mais recente, EUR -> BRL mais recente, etc...)
 
 ### 1.4 — Motor de precificação com Strategy Pattern 🔴
 
