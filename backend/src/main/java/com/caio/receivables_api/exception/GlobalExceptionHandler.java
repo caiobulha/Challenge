@@ -40,6 +40,17 @@ public class GlobalExceptionHandler {
                         .build());
     }
 
+    // Regra de negócio violada (ex: recebível já precificado) → status definido na exceção
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<ErrorResponse> handleBusiness(BusinessException ex) {
+        return ResponseEntity.status(ex.getStatus())
+                .body(ErrorResponse.builder()
+                        .error("BUSINESS_ERROR")
+                        .message(ex.getMessage())
+                        .statusCode(ex.getStatus().value())
+                        .build());
+    }
+
     // Recurso não encontrado → 404
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex) {

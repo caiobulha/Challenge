@@ -832,3 +832,4 @@ Variações de Risco (Exemplo):*
 
 ### 1.5 — Endpoint de precificação e persistência da transação 🔴
 
+##Novamente, depois de implementar o 1.4 e 1.5, pedi para a IA gerar diversos testes e validacoes. Acabei encontrando algumas coisas que passaram despercebidas na hora do desenvolvimento e as corrigi. (por exemplo: um dos DTOs estava validando se a moeda era BRL ou USD na criacao de um receivable, qualquer coisa fora disso dava erro, foi uma alteracao bem simples, porem se eu nao tivesse testado diversos cenarios, isso poderia ter passado despercebido)

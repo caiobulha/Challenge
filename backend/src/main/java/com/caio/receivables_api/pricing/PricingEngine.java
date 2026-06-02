@@ -30,11 +30,14 @@ public class PricingEngine {
      * VP = VF / (1 + (taxa_base + spread) × prazo / 360)
      */
     public PricingResult calculate(BigDecimal faceValue, int termInDays, BigDecimal baseRate, ReceivableType type) {
+        //Procura pelo tipo especifico no Map<Receivable, PricingStrategy>
         PricingStrategy strategy = strategies.get(type);
         if (strategy == null) {
             throw new IllegalArgumentException("No pricing strategy registered for type: " + type);
         }
 
+        //Aqui nao e possivel utilizar operadores matematicos, pois estou utilizando BigDecimal (que e uma classe, nao um tipo primitivo)
+        //Por mais que seja mais verboso, e o ideal nesse cenario, pois nao tem a imprecisao do tipo primitivo double, por exemplo
         BigDecimal spread = strategy.getSpread();
         BigDecimal factor = baseRate.add(spread)
                 .multiply(BigDecimal.valueOf(termInDays))

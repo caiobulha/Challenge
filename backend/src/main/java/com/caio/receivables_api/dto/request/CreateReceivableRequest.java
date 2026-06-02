@@ -18,7 +18,7 @@ public class CreateReceivableRequest {
     private BigDecimal faceValue;
 
     @NotBlank(message = "currency is required")
-    @Pattern(regexp = "^(BRL|USD)$", message = "currency must be BRL or USD")
+    @Size(min = 3, max = 3, message = "currency must be a 3-letter currency code")
     private String currency;
 
     @NotNull(message = "dueDate is required")
