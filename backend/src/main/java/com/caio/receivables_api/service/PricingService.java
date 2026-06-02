@@ -35,12 +35,14 @@ public class PricingService {
     private final ExchangeRateRepository exchangeRateRepository;
     private final PricingEngine pricingEngine;
 
+    //Definido no application.properties
     @Value("${pricing.base-rate}")
     private BigDecimal baseRate;
 
-    @Transactional
+    //Transaction requisitada no step 1.5. Faz rollback em qualquer caso de RuntimeException. Normalmente IOExceptions nao caem nesse cenario, se quiser que qualquer excessao cause um rollback, e so parametrizar dessa maneira
+    @Transactional(rollbackFor = Exception.class)
     public TransactionResponse price(UUID receivableId) {
-        Receivable receivable = receivableRepository.findById(receivableId)
+        Receivable receivable = receivableRepository.findByIdForUpdate(receivableId)
                 .orElseThrow(() -> new ResourceNotFoundException("Receivable not found: " + receivableId));
 
         if (receivable.getStatus() == ReceivableStatus.PRICED) {
