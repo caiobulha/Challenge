@@ -809,3 +809,27 @@ Se o tempo acabar, garanta isso nessa ordem de prioridade:
 | Dia 7 | Buffer | Correções, testes manuais end-to-end, entrega |
 <!-- #endregion -->
 
+##Implementei os seguintes steps do roadmap com ajuda de IA:
+
+### 1.1 — Setup da aplicação backend 🔴
+
+### 1.2 — CRUD de recebíveis 🔴
+
+##Validei manualmente, revisando e alterando o codigo, e realziei testes manuais na aplicacao. Pedi para a IA gerar e contextualziar diversos cenarios de testes com o cURL e o resultado esperado (tanto o que deve aparecer no banco quanto a resposta que deve ser retornada pela API).
+
+##Apos realizar manualmente todos os testes criados anteriormente, notei alguns comportamentos inesperados e os corrigi
+
+### 1.3 — Sistema de câmbio 🔴
+
+##Pedi novamente para a IA criar cenarios de testes com contextos para eu validar manualmente. Em um dos testes (listagem de exchange rate) percebi que uma rota utilizava query parameters obrigatorios, o que NA MINHA VISAO nao faz muito sentido. A solucao que implementei foi: se nao for enviado nenhum query parameter, retorna as taxas mais recentes da tabela para cada par de moeda (ex: retorna USD -> BRL mais recente, EUR -> BRL mais recente, etc...)
+
+##Quando o roadmap foi criado, foi utilizado taxas aleatorias diferentes das do arquivo, por mais que seja apenas um exemplo, preferi alterar as taxas que o roadmap sugeriu para ficar iguais a do arquivo de desafio:
+Variações de Risco (Exemplo):*
+        * Duplicata Mercantil: Spread de 1.5% a.m.
+        * Cheque Pré-datado: Spread de 2.5% a.m.
+
+### 1.4 — Motor de precificação com Strategy Pattern 🔴
+
+### 1.5 — Endpoint de precificação e persistência da transação 🔴
+
+##Novamente, depois de implementar o 1.4 e 1.5, pedi para a IA gerar diversos testes e validacoes. Acabei encontrando algumas coisas que passaram despercebidas na hora do desenvolvimento e as corrigi. (por exemplo: um dos DTOs estava validando se a moeda era BRL ou USD na criacao de um receivable, qualquer coisa fora disso dava erro, foi uma alteracao bem simples, porem se eu nao tivesse testado diversos cenarios, isso poderia ter passado despercebido)
