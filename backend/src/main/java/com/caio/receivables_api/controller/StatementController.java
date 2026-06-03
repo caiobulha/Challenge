@@ -25,6 +25,8 @@ public class StatementController {
 
     private final StatementService statementService;
 
+    // Todos os parâmetros são opcionais — sem filtros retorna todas as transações paginadas
+    //Nao sei se retornar todas as transacoes seria uma boa opcao, porem, como nao sei exatamente quem seria o cliente desse sistema, vou manter assim
     @Operation(
         summary = "Consultar extrato de transações",
         description = """

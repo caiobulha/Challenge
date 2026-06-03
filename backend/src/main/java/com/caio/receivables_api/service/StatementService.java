@@ -20,7 +20,9 @@ public class StatementService {
 
     private final TransactionRepository transactionRepository;
 
-    // readOnly=true desabilita o dirty checking do JPA, deixando queries de leitura mais leves
+    //readOnly = true deixa a query mais leve, pois o JPA faz um frequente "dirty checking".
+    //onde ele fica "vigiando" todos os objetos que serao lidos do banco para ver se houve alguma mudanca.
+    //habilitando o readonly, o dirty checking nao ocorre, deixando a query mais leve
     @Transactional(readOnly = true)
     public PagedResponse<StatementResponse> getStatements(
             LocalDate startDate,
@@ -29,8 +31,11 @@ public class StatementService {
             String currency,
             int page,
             int pageSize) {
-
-        // atStartOfDay / atTime(MAX) permite filtrar por dia inteiro quando startDate == endDate
+        
+        //O start e end date foram manipulados com o intuito de permitir filtros como esse:
+        //WHERE created_at >= '2026-06-15 00:00:00'
+        //AND   created_at <= '2026-06-15 23:59:59'        
+        //Se fosse enviado startDate e endDate iguais, os dois iriam ficar 00:00 por padrao se n fosse por essa alteracao
         Page<Transaction> result = transactionRepository.findAllWithFilters(
                 startDate != null ? startDate.atStartOfDay() : null,
                 endDate != null ? endDate.atTime(LocalTime.MAX) : null,
