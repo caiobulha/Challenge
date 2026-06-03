@@ -40,15 +40,15 @@ CREATE TABLE IF NOT EXISTS transactions (
     updated_at          TIMESTAMP     NOT NULL DEFAULT NOW()
 );
 
--- =============================================================
--- Índices para performance no endpoint de extrato (GET /statements)
--- =============================================================
+--Esses indices evitam um full table scam
+-- Por exemplo (nao e exatamente assim, mas e possivel ter uma ideia): WHERE created_at >= '2026-01-01'
+-- Sem índice — o banco não sabe onde estão os registros de 2026, então lê linha por linha do início ao fim da tabela até achar todos
+-- Com índice — o banco tem uma cópia da coluna created_at já ordenada, vai direto nos registros de 2026 sem olhar para o resto
+-- Resumidamente, a criacao de index facilita o filtro, ordenando/agrupando os dados e a partir dai buscando de maneira otimizada
 CREATE INDEX IF NOT EXISTS idx_transactions_calculated_at ON transactions(created_at);
 CREATE INDEX IF NOT EXISTS idx_receivables_assignor       ON receivables(assignor);
 CREATE INDEX IF NOT EXISTS idx_receivables_currency       ON receivables(currency);
 
--- =============================================================
--- Seed: "Seed inicial com uma taxa padrão para o sistema não iniciar quebrado"
--- =============================================================
+-- TAXA default (seed) para o sistema nao quebrar
 INSERT INTO exchange_rates (from_currency, to_currency, rate)
 VALUES ('USD', 'BRL', 5.700000);
