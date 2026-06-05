@@ -92,16 +92,20 @@ hooks/      ← lógica de estado reutilizável (a crescer)
 
 ## Decisões técnicas
 
-### Fórmula de precificação
+### Fórmula de precificação (juros compostos, taxa a.m.)
 ```
-VP = VF / (1 + (taxa_base + spread) × prazo / 360)
+VP = VF / (1 + Taxa Base + Spread)^(prazo_em_meses)
 ```
-- `taxa_base`: configurada via `application.properties` (`pricing.base-rate=0.0100`)
-- `spread`: varia por tipo — DUPLICATA 1,5%, CHEQUE 2,5%
-- `prazo`: calculado em dias entre hoje e o `due_date` do recebível
+- `Taxa Base`: configurada via `application.properties` (`pricing.base-rate=0.0100` = 1% a.m.)
+- `Spread`: varia por tipo — DUPLICATA 1,5% a.m., CHEQUE 2,5% a.m.
+- `prazo_em_meses`: `termInDays / 30`
+- `Math.pow` é usado no lugar de `BigDecimal.pow()` pois o expoente pode ser fracionário
 
 ### Strategy Pattern no motor de precificação
 Cada tipo de recebível tem sua própria classe de estratégia (`DuplicataPricingStrategy`, `ChequePricingStrategy`) implementando `PricingStrategy`. O `PricingEngine` recebe a lista de estratégias via injeção de dependência e constrói um `Map<ReceivableType, PricingStrategy>` — adicionar um novo tipo não exige tocar no engine.
+
+### SQL nativo no repositório de transações
+O `TransactionRepository.findAllWithFilters` usa `nativeQuery = true` com SQL PostgreSQL puro, evitando o overhead do parser JPQL e do mapeamento ORM para queries de leitura. O padrão `CAST(:param AS TYPE) IS NULL OR coluna = CAST(:param AS TYPE)` resolve a ambiguidade de tipo quando o parâmetro é `null` — sem o CAST o driver JDBC não consegue inferir o tipo e o PostgreSQL lança erro. Como a query nativa não suporta `JOIN FETCH`, `@BatchSize(size = 25)` na relação `Transaction.receivable` evita N+1 carregando os recebíveis em lotes de 25 com `IN (...)`.
 
 ### Snapshot de transações
 A tabela `transactions` armazena todos os parâmetros usados no cálculo no momento em que ele ocorreu (`base_rate`, `spread`, `exchange_rate_used`). Isso garante que o histórico seja imutável: mesmo que a taxa Selic ou o câmbio mudem, os registros antigos continuam corretos.
