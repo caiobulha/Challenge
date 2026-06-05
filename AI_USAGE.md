@@ -672,164 +672,23 @@ Seções obrigatórias:
 
 ---
 
-## Grafo de Dependências
-
-```
-0.1 (Git/estrutura)
-  └─► 0.2 (Docker)
-        └─► 0.3 (Schema DB)
-              └─► 1.1 (Setup backend)
-                    ├─► 1.2 (CRUD recebíveis)
-                    ├─► 1.3 (Câmbio)
-                    └─► 1.4 (Motor precificação)  ← Strategy Pattern
-                          └─► 1.5 (Endpoint precificação + persistência)
-                                ├─► 2.1 (Transações atômicas)
-                                │     └─► 2.2 (Concorrência)
-                                └─► 3.1 (Extrato)
-                                      └─► 3.2 (Query otimizada)
-
-1.1 ──► 2.3 (Tratamento de erros)  ← pode ser feito em paralelo
-
-3.1 + 1.5 ──► 4.1 (Swagger)
-
-4.1 ──► 5.x (Frontend consome API estável)
-
-Tudo ──► 6.x (Polimento)
-```
-
----
-
-## Estimativas por Fase
-
-| Fase | O que é | Complexidade | Impacto | Tempo estimado |
-|---|---|:---:|:---:|---|
-| 0.1 | Estrutura e Git | B | M | 30 min |
-| 0.2 | docker-compose | M | A | 2h |
-| 0.3 | Schema do banco | M | A | 1h |
-| 1.1 | Setup backend | B | M | 1h |
-| 1.2 | CRUD recebíveis | B | M | 2h |
-| 1.3 | Sistema câmbio | B | M | 1h |
-| 1.4 | Motor precificação (Strategy) | A | A | 3h |
-| 1.5 | Endpoint precificação + persistência | M | A | 2h |
-| 2.1 | Transações atômicas | M | A | 1h |
-| 2.2 | Controle concorrência | M | M | 1h |
-| 2.3 | Tratamento de erros | B | M | 1h |
-| 3.1 | Endpoint extrato | M | A | 2h |
-| 3.2 | Query otimizada | M | A | 1h |
-| 4.1 | Swagger/OpenAPI | B | M | 1h |
-| 5.1 | Setup frontend | B | B | 1h |
-| 5.2 | Formulário + simulação | M | M | 3h |
-| 5.3 | Grid de transações | M | M | 2h |
-| 5.4 | Erros no frontend | B | M | 1h |
-| 5.5 | UI câmbio | B | B | 30 min |
-| 6.1 | README | B | A | 1h |
-| 6.2 | AI_USAGE.md | B | M | 20 min |
-| 6.3 | Commits organizados | B | M | contínuo |
-| 6.4 | Testes unitários | B | A | 2h |
-| 6.5 | Health check | B | B | 20 min |
-
-**Total estimado: ~33h de trabalho efetivo** (1 semana normal com folga para imprevistos)
-
----
-
-## O que Provavelmente Não Vale o Tempo ⚪
-
-| Item | Por quê overengineering |
-|---|---|
-| Integração real com API de câmbio externa | O desafio aceita mock. Integração real adiciona auth, rate limiting, fallback — 2h por 0 pontos extras |
-| Cache com Redis | Aumenta a infraestrutura sem ganho real para o volume de dados do desafio |
-| Filas (RabbitMQ, Kafka) | Nenhum requisito de processamento assíncrono foi pedido |
-| Event sourcing / CQRS | Padrões válidos em larga escala, mas aqui sinaliza que você não sabe priorizar |
-| Autenticação JWT/OAuth | Não foi pedido. Implementar cria complexidade e bugs sem requisito |
-| Múltiplos ambientes Docker | Um `.env` com defaults razoáveis resolve |
-| 100% de cobertura de testes | Testar o motor de cálculo é o que importa — o resto é diminishing returns |
-| Diagrama ER gerado automaticamente | README bem escrito bate qualquer diagrama vazio |
-| WebSockets para cálculo em tempo real | Chamada API no submit resolve com menos complexidade |
-| Migrations versionadas (Flyway/Liquibase) | Script SQL no init do Postgres é suficiente para o contexto |
-
----
-
-## Mínimo Viável para Passar Bem
-
-Se o tempo acabar, garanta isso nessa ordem de prioridade:
-
-1. ✅ `docker-compose up --build` funciona sem intervenção manual
-2. ✅ Motor de precificação com Strategy Pattern implementado e funcionando
-3. ✅ `POST /receivables` + `POST /receivables/:id/price` persistem com transaction atômica
-4. ✅ `GET /statements` com filtro de período e paginação
-5. ✅ Swagger acessível com todos os endpoints documentados
-6. ✅ README com instruções claras de como rodar
-7. ✅ `.env.example` com todas as variáveis
-8. ✅ Arquitetura em camadas visível na estrutura de pastas
-9. ✅ `DECIMAL`/`NUMERIC` para dinheiro — nunca `FLOAT`
-10. ✅ Status codes HTTP corretos (não retornar 200 pra tudo)
-
----
-
-## Diferenciais que Impressionam
-
-- **Strategy Pattern implementado de forma limpa** — não apenas comentado no README, mas refletido no código com classes/funções desacopladas por tipo de recebível
-- **Snapshot dos parâmetros de cálculo na transação** — salvar a taxa e o spread usados, não apenas a referência. Mostra entendimento de integridade histórica
-- **Testes unitários no motor de precificação** — 5–10 casos bem escolhidos valem mais que 50 testes de controller
-- **`SELECT ... FOR UPDATE` para evitar race condition** — mostra conhecimento de banco além do básico
-- **Commits atômicos com mensagens semânticas** — `feat: add pricing engine with strategy pattern` diz mais que `update`
-- **Índices nas colunas de filtro do extrato** — `CREATE INDEX` em `calculated_at`, `currency`, `assignor`
-- **`DECIMAL(15,4)` para valores monetários em vez de `FLOAT`** — clássico diferencial de sênior
-- **Decisões técnicas documentadas no README** — "Escolhi X em vez de Y porque Z" mostra maturidade
-- **AI_USAGE.md honesto e bem escrito** — transparência conta pontos
-- **Frontend com `services/` isolado das páginas** — mostra que sabe organizar React
-
----
-
-## Armadilhas Comuns a Evitar
-
-| Armadilha | Consequência | Como evitar |
-|---|---|---|
-| Lógica de cálculo no controller | Arquitetura reprovada | Controller chama service, nunca calcula |
-| `FLOAT` para valores monetários | Erro de precisão silencioso | `DECIMAL(15,4)` ou `NUMERIC` |
-| Sem transaction ao persistir cálculo | Estado inconsistente | `BEGIN`/`COMMIT` obrigatório |
-| Câmbio calculado antes do VP | Resultado financeiro errado | Converter moeda **após** calcular VP em moeda original |
-| ORM gerando N+1 no extrato | Performance ruim, avaliador nota | JOIN explícito no SQL |
-| Docker que não sobe sem intervenção | Primeira impressão destruída | `healthcheck` no Postgres + `depends_on` com condition |
-| README vazio ou genérico | Desclassificação imediata | Escrever no último dia com calma |
-| Commitar `.env` com secrets | Falha de segurança básica | `.gitignore` inclui `.env`; apenas `.env.example` vai pro repo |
-
----
-
-## Sequência de Dias Sugerida
-
-| Dia | Foco | Entrega ao final do dia |
-|---|---|---|
-| Dia 1 | Fases 0 + Fase 1 até 1.3 | Docker funcionando, banco com schema, CRUD de recebíveis, câmbio |
-| Dia 2 | Fase 1 completa (1.4 + 1.5) + Fase 2 | Motor de precificação com Strategy, persistência atômica, integridade |
-| Dia 3 | Fase 3 + Fase 4 | Extrato com filtros e paginação, Swagger completo |
-| Dia 4 | Fase 5 início | Frontend setup, formulário de cadastro funcional |
-| Dia 5 | Fase 5 conclusão | Grid de transações, tratamento de erros no frontend |
-| Dia 6 | Fase 6 | README, testes, polimento, revisão final |
-| Dia 7 | Buffer | Correções, testes manuais end-to-end, entrega |
 <!-- #endregion -->
 
-##Implementei os seguintes steps do roadmap com ajuda de IA:
+##Comecei a implementar os steps do roadmap
 
-### 1.1 — Setup da aplicação backend 🔴
-
-### 1.2 — CRUD de recebíveis 🔴
-
-##Validei manualmente, revisando e alterando o codigo, e realziei testes manuais na aplicacao. Pedi para a IA gerar e contextualziar diversos cenarios de testes com o cURL e o resultado esperado (tanto o que deve aparecer no banco quanto a resposta que deve ser retornada pela API).
+##Validei manualmente (cod gerado/parcialmente gerado), revisando e alterando o codigo, realizei testes manuais na aplicacao. Pedi para a IA gerar e contextualziar diversos cenarios de testes com o cURL e o resultado esperado (tanto o que deve aparecer no banco quanto a resposta que deve ser retornada pela API).
 
 ##Apos realizar manualmente todos os testes criados anteriormente, notei alguns comportamentos inesperados e os corrigi
 
-### 1.3 — Sistema de câmbio 🔴
-
-##Pedi novamente para a IA criar cenarios de testes com contextos para eu validar manualmente. Em um dos testes (listagem de exchange rate) percebi que uma rota utilizava query parameters obrigatorios, o que NA MINHA VISAO nao faz muito sentido. A solucao que implementei foi: se nao for enviado nenhum query parameter, retorna as taxas mais recentes da tabela para cada par de moeda (ex: retorna USD -> BRL mais recente, EUR -> BRL mais recente, etc...)
+##Depois de implementar cada step do roadmap, pedia para a IA criar cenarios de testes com contextos para eu validar manualmente. Ee rate) percebi que uma rota utilizava query parameters obrigatorios, o que NA MINHA VISAO nao faz m um dos testes (listagem de exchangmuito sentido. A solucao que implementei foi: se nao for enviado nenhum query parameter, retorna as taxas mais recentes da tabela para cada par de moeda (ex: retorna USD -> BRL mais recente, EUR -> BRL mais recente, etc...)
 
 ##Quando o roadmap foi criado, foi utilizado taxas aleatorias diferentes das do arquivo, por mais que seja apenas um exemplo, preferi alterar as taxas que o roadmap sugeriu para ficar iguais a do arquivo de desafio:
 Variações de Risco (Exemplo):*
         * Duplicata Mercantil: Spread de 1.5% a.m.
         * Cheque Pré-datado: Spread de 2.5% a.m.
 
-### 1.4 — Motor de precificação com Strategy Pattern 🔴
-
-### 1.5 — Endpoint de precificação e persistência da transação 🔴
-
 ##Novamente, depois de implementar o 1.4 e 1.5, pedi para a IA gerar diversos testes e validacoes. Acabei encontrando algumas coisas que passaram despercebidas na hora do desenvolvimento e as corrigi. (por exemplo: um dos DTOs estava validando se a moeda era BRL ou USD na criacao de um receivable, qualquer coisa fora disso dava erro, foi uma alteracao bem simples, porem se eu nao tivesse testado diversos cenarios, isso poderia ter passado despercebido)
+
+##Conforme ia implementando novas features, passou a existir esse loop de testing apos o desenvolvimento, houveram muitos detalhes que precisei alterar apos esses testes, porem, foram minor issues.
+
+##Em relacao ao front, seu codigo foi majoritariamente gerado por IA, porem, ainda sim preferi seguir uma abordagem mais simples, de modo a reduzir a complexidade caso fosse necessario investigar algum problema. E claro, todo o codigo gerado foi revisado, e em diversos momentos tive que simplificar a solucao sugerida pela IA.
