@@ -13,8 +13,6 @@ import java.util.stream.Collectors;
 @Component
 public class PricingEngine {
 
-    private static final BigDecimal DAYS_IN_YEAR = new BigDecimal("360");
-    private static final int RATE_SCALE = 10;
     private static final int MONEY_SCALE = 4;
 
     private final Map<ReceivableType, PricingStrategy> strategies;
@@ -27,23 +25,22 @@ public class PricingEngine {
     }
 
     /**
-     * VP = VF / (1 + (taxa_base + spread) × prazo / 360)
+     * VP = VF / (1 + Taxa Base + Spread)^(prazo_em_meses)
+     * onde prazo_em_meses = termInDays / 30 (juros compostos, taxa a.m.)
      */
     public PricingResult calculate(BigDecimal faceValue, int termInDays, BigDecimal baseRate, ReceivableType type) {
-        //Procura pelo tipo especifico no Map<Receivable, PricingStrategy>
         PricingStrategy strategy = strategies.get(type);
         if (strategy == null) {
             throw new IllegalArgumentException("No pricing strategy registered for type: " + type);
         }
 
-        //Aqui nao e possivel utilizar operadores matematicos, pois estou utilizando BigDecimal (que e uma classe, nao um tipo primitivo)
-        //Por mais que seja mais verboso, e o ideal nesse cenario, pois nao tem a imprecisao do tipo primitivo double, por exemplo
         BigDecimal spread = strategy.getSpread();
-        BigDecimal factor = baseRate.add(spread)
-                .multiply(BigDecimal.valueOf(termInDays))
-                .divide(DAYS_IN_YEAR, RATE_SCALE, RoundingMode.HALF_UP);
+        double prazoMeses = (double) termInDays / 30.0;
+        double rate = baseRate.add(spread).doubleValue();
+        // Math.pow é necessário pois BigDecimal.pow() só aceita expoente inteiro
+        double divisor = Math.pow(1.0 + rate, prazoMeses);
 
-        BigDecimal presentValue = faceValue.divide(BigDecimal.ONE.add(factor), MONEY_SCALE, RoundingMode.HALF_UP);
+        BigDecimal presentValue = faceValue.divide(BigDecimal.valueOf(divisor), MONEY_SCALE, RoundingMode.HALF_UP);
 
         return new PricingResult(presentValue, spread);
     }

@@ -39,24 +39,24 @@ class PricingEngineTest {
         assertThat(result.spread()).isEqualByComparingTo(new BigDecimal("0.025000"));
     }
 
-    // Verifica a fórmula VP = VF / (1 + spread × prazo/360) para DUPLICATA com prazo de 1 ano e sem taxa base
+    // Verifica a fórmula VP = VF / (1 + spread)^(prazo_meses) para DUPLICATA com prazo de 1 ano e sem taxa base
     @Test
     void duplicataPresentValueFormula() {
-        // VP = 1000 / (1 + 0.015 × 360/360) = 1000 / 1.015 = 985.2217
+        // VP = 1000 / (1 + 0.015)^12 = 1000 / 1.015^12 = 836.3874
         PricingResult result = engine.calculate(
                 new BigDecimal("1000"), 360, BigDecimal.ZERO, ReceivableType.DUPLICATA);
 
-        assertThat(result.presentValue()).isEqualByComparingTo(new BigDecimal("985.2217"));
+        assertThat(result.presentValue()).isEqualByComparingTo(new BigDecimal("836.3874"));
     }
 
-    // Verifica a fórmula VP = VF / (1 + spread × prazo/360) para CHEQUE com prazo de 1 ano e sem taxa base
+    // Verifica a fórmula VP = VF / (1 + spread)^(prazo_meses) para CHEQUE com prazo de 1 ano e sem taxa base
     @Test
     void chequePresentValueFormula() {
-        // VP = 1000 / (1 + 0.025 × 360/360) = 1000 / 1.025 = 975.6098
+        // VP = 1000 / (1 + 0.025)^12 = 1000 / 1.025^12 = 743.5559
         PricingResult result = engine.calculate(
                 new BigDecimal("1000"), 360, BigDecimal.ZERO, ReceivableType.CHEQUE);
 
-        assertThat(result.presentValue()).isEqualByComparingTo(new BigDecimal("975.6098"));
+        assertThat(result.presentValue()).isEqualByComparingTo(new BigDecimal("743.5559"));
     }
 
     // Spread maior significa maior desconto, portanto CHEQUE sempre resulta em VP menor que DUPLICATA para os mesmos inputs

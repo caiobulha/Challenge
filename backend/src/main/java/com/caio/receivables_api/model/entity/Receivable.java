@@ -4,6 +4,7 @@ import com.caio.receivables_api.model.enums.ReceivableStatus;
 import com.caio.receivables_api.model.enums.ReceivableType;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -12,6 +13,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "receivables")
+@BatchSize(size = 25)
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

@@ -12,37 +12,28 @@ import java.util.UUID;
 
 public interface TransactionRepository extends JpaRepository<Transaction, UUID> {
 
-    //Query com JOIN para evitar o problema de N+1
-    //Sem o JOIN, para cada registro na transactions, teriamos que fazer uma query a mais em receivables
-
-    //Sem FETCH x Com FETCH
-
-    //Sem FETCH
-    //JPA busca a Transaction → objeto Transaction chega sem os dados do Receivable
-    //Quando você acessa t.getReceivable().getAssignor() → JPA vai ao banco buscar o Receivable agora
-
-    //Com FETCH
-    //JPA busca a Transaction → objeto Transaction já chega com os dados do Receivable dentro
-    //Quando você acessa t.getReceivable().getAssignor() → já está em memória, sem nova query
+    // SQL nativo para evitar o overhead do parser JPQL e aproveitar otimizações específicas do PostgreSQL.
+    // CAST(:param AS TYPE) resolve a ambiguidade de tipo quando o parâmetro é NULL:
+    // sem o CAST o driver JDBC não consegue inferir o tipo e o PostgreSQL lança "could not determine data type".
     @Query(
         value = """
-                SELECT t FROM Transaction t
-                JOIN FETCH t.receivable r
-                WHERE (CAST(:startDate AS LocalDateTime) IS NULL OR t.createdAt >= :startDate)
-                AND (CAST(:endDate AS LocalDateTime) IS NULL OR t.createdAt <= :endDate)
-                AND (CAST(:assignor AS String) IS NULL OR LOWER(r.assignor) LIKE LOWER(CONCAT('%', CAST(:assignor AS String), '%')))
-                AND (CAST(:currency AS String) IS NULL OR r.currency = :currency)
+                SELECT t.* FROM transactions t
+                JOIN receivables r ON r.id = t.receivable_id
+                WHERE (CAST(:startDate AS TIMESTAMP) IS NULL OR t.created_at >= CAST(:startDate AS TIMESTAMP))
+                  AND (CAST(:endDate AS TIMESTAMP) IS NULL OR t.created_at <= CAST(:endDate AS TIMESTAMP))
+                  AND (CAST(:assignor AS TEXT) IS NULL OR LOWER(r.assignor) LIKE LOWER(CONCAT('%', CAST(:assignor AS TEXT), '%')))
+                  AND (CAST(:currency AS TEXT) IS NULL OR r.currency = CAST(:currency AS TEXT))
+                ORDER BY t.created_at DESC
                 """,
-        //Essa query e obrigatoria, sem ela o Spring tenta fazer um COUNT em uma query com JOIN FETCH, que resulta em erro
-        //Esse count e necessario para sabermos o totalPages da paginacao
         countQuery = """
-                SELECT COUNT(t) FROM Transaction t
-                JOIN t.receivable r
-                WHERE (CAST(:startDate AS LocalDateTime) IS NULL OR t.createdAt >= :startDate)
-                AND (CAST(:endDate AS LocalDateTime) IS NULL OR t.createdAt <= :endDate)
-                AND (CAST(:assignor AS String) IS NULL OR LOWER(r.assignor) LIKE LOWER(CONCAT('%', CAST(:assignor AS String), '%')))
-                AND (CAST(:currency AS String) IS NULL OR r.currency = :currency)
-                """
+                SELECT COUNT(t.id) FROM transactions t
+                JOIN receivables r ON r.id = t.receivable_id
+                WHERE (CAST(:startDate AS TIMESTAMP) IS NULL OR t.created_at >= CAST(:startDate AS TIMESTAMP))
+                  AND (CAST(:endDate AS TIMESTAMP) IS NULL OR t.created_at <= CAST(:endDate AS TIMESTAMP))
+                  AND (CAST(:assignor AS TEXT) IS NULL OR LOWER(r.assignor) LIKE LOWER(CONCAT('%', CAST(:assignor AS TEXT), '%')))
+                  AND (CAST(:currency AS TEXT) IS NULL OR r.currency = CAST(:currency AS TEXT))
+                """,
+        nativeQuery = true
     )
     Page<Transaction> findAllWithFilters(
             @Param("startDate") LocalDateTime startDate,

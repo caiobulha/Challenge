@@ -7,7 +7,6 @@ import com.caio.receivables_api.repository.TransactionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,7 +40,7 @@ public class StatementService {
                 endDate != null ? endDate.atTime(LocalTime.MAX) : null,
                 assignor,
                 currency,
-                PageRequest.of(page, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"))
+                PageRequest.of(page, pageSize)
         );
 
         return new PagedResponse<>(

@@ -19,8 +19,7 @@ public class Transaction {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    // Snapshot: FK para o recebível, mas os parâmetros do cálculo são copiados aqui
-    // Isso garante que o histórico não muda mesmo se o câmbio for atualizado
+    // @BatchSize em Receivable agrupa os lazy loads em IN (...) ao invés de 1 query por registro
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "receivable_id", nullable = false)
     private Receivable receivable;
