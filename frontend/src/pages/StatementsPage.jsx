@@ -104,6 +104,7 @@ export default function StatementsPage() {
                 <th>Valor de Face</th>
                 <th>Valor Presente</th>
                 <th>Spread</th>
+                <th>Taxa de Câmbio</th>
                 <th>Líquido BRL</th>
                 <th>Calculado em</th>
               </tr>
@@ -128,6 +129,7 @@ export default function StatementsPage() {
                     <td>{formatNumber(row.faceValue)}</td>
                     <td>{formatNumber(row.presentValue)}</td>
                     <td>{formatPercent(row.spread)}</td>
+                    <td>{row.currency === 'BRL' ? '—' : formatNumber(row.exchangeRateUsed)}</td>
                     <td>R$ {formatNumber(row.netValueBrl)}</td>
                     <td>{new Date(row.calculatedAt).toLocaleString('pt-BR')}</td>
                   </tr>

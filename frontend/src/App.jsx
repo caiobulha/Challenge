@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, NavLink } from 'react-router-dom'
 import ReceivablesPage from './pages/ReceivablesPage'
 import StatementsPage from './pages/StatementsPage'
+import ExchangeRatesPage from './pages/ExchangeRatesPage'
 
 function App() {
   return (
@@ -17,7 +18,7 @@ function App() {
         <Routes>
           <Route path="/" element={<ReceivablesPage />} />
           <Route path="/statements" element={<StatementsPage />} />
-          <Route path="/exchange-rates" element={<div>Câmbio (em breve)</div>} />
+          <Route path="/exchange-rates" element={<ExchangeRatesPage />} />
         </Routes>
       </main>
     </BrowserRouter>
