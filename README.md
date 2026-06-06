@@ -10,8 +10,8 @@ API REST + SPA para cadastro e precificação de recebíveis (DUPLICATA e CHEQUE
 
 ```bash
 # Clone o repositório
-git clone https://github.com/caiobulha/SRM-Desafio.git
-cd SRM-Desafio
+git clone https://github.com/caiobulha/Challenge.git
+cd Challenge
 
 # Suba todos os serviços (banco, backend e frontend)
 docker-compose up --build
