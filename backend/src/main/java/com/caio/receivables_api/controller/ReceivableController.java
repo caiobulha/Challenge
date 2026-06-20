@@ -67,7 +67,7 @@ public class ReceivableController {
     @Operation(
         summary = "Precificar recebível",
         description = """
-                Calcula o valor presente usando VP = VF / (1 + (taxa_base + spread) × prazo / 360).
+                Calcula o valor presente usando VP = VF / (1 + Taxa Base + Spread)^(prazo_em_meses), onde prazo_em_meses = prazo_em_dias / 30.
                 - DUPLICATA: spread de 1,5%
                 - CHEQUE: spread de 2,5%
 

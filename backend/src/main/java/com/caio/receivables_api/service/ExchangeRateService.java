@@ -6,10 +6,12 @@ import com.caio.receivables_api.exception.ResourceNotFoundException;
 import com.caio.receivables_api.model.entity.ExchangeRate;
 import com.caio.receivables_api.repository.ExchangeRateRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ExchangeRateService {
@@ -27,8 +29,11 @@ public class ExchangeRateService {
         ExchangeRate rate = exchangeRateRepository
                 .findTopByFromCurrencyAndToCurrencyOrderByCreatedAtDesc(
                         fromCurrency.toUpperCase(), toCurrency.toUpperCase())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "No exchange rate found for " + fromCurrency.toUpperCase() + "→" + toCurrency.toUpperCase()));
+                .orElseThrow(() -> {
+                    log.error("No exchange rate found for {}→{}", fromCurrency.toUpperCase(), toCurrency.toUpperCase());
+                    return new ResourceNotFoundException(
+                            "No exchange rate found for " + fromCurrency.toUpperCase() + "→" + toCurrency.toUpperCase());
+                });
         return toResponse(rate);
     }
 

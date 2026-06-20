@@ -13,6 +13,7 @@ import com.caio.receivables_api.repository.ExchangeRateRepository;
 import com.caio.receivables_api.repository.ReceivableRepository;
 import com.caio.receivables_api.repository.TransactionRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PricingService {
@@ -43,14 +45,19 @@ public class PricingService {
     @Transactional(rollbackFor = Exception.class)
     public TransactionResponse price(UUID receivableId) {
         Receivable receivable = receivableRepository.findByIdForUpdate(receivableId)
-                .orElseThrow(() -> new ResourceNotFoundException("Receivable not found: " + receivableId));
+                .orElseThrow(() -> {
+                    log.error("Receivable not found: {}", receivableId);
+                    return new ResourceNotFoundException("Receivable not found: " + receivableId);
+                });
 
         if (receivable.getStatus() == ReceivableStatus.PRICED) {
+            log.error("Receivable already priced: {}", receivableId);
             throw new BusinessException("Receivable already priced: " + receivableId, HttpStatus.CONFLICT);
         }
 
         int termInDays = (int) ChronoUnit.DAYS.between(LocalDate.now(), receivable.getDueDate());
         if (termInDays < 1) {
+            log.error("Receivable {} has due date in the past: {}", receivableId, receivable.getDueDate());
             throw new BusinessException("Receivable due date is in the past", HttpStatus.UNPROCESSABLE_ENTITY);
         }
 
@@ -68,8 +75,11 @@ public class PricingService {
         } else {
             ExchangeRate rate = exchangeRateRepository
                     .findTopByFromCurrencyAndToCurrencyOrderByCreatedAtDesc(receivable.getCurrency(), BRL)
-                    .orElseThrow(() -> new ResourceNotFoundException(
-                            "No exchange rate found for " + receivable.getCurrency() + "→BRL"));
+                    .orElseThrow(() -> {
+                        log.error("No exchange rate found for {}→BRL", receivable.getCurrency());
+                        return new ResourceNotFoundException(
+                                "No exchange rate found for " + receivable.getCurrency() + "→BRL");
+                    });
             exchangeRateUsed = rate.getRate();
             netValueBrl = result.presentValue().multiply(exchangeRateUsed);
         }
