@@ -6,12 +6,14 @@ import com.caio.receivables_api.exception.ResourceNotFoundException;
 import com.caio.receivables_api.model.entity.Receivable;
 import com.caio.receivables_api.repository.ReceivableRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ReceivableService {
@@ -32,7 +34,10 @@ public class ReceivableService {
 
     public ReceivableResponse findById(UUID id) {
         Receivable receivable = receivableRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Receivable not found: " + id));
+                .orElseThrow(() -> {
+                    log.error("Receivable not found: {}", id);
+                    return new ResourceNotFoundException("Receivable not found: " + id);
+                });
         return toResponse(receivable);
     }
 

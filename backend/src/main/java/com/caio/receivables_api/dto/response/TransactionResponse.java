@@ -20,7 +20,7 @@ public class TransactionResponse {
     private BigDecimal faceValue;
     @Schema(example = "BRL")
     private String currency;
-    @Schema(description = "Valor presente: VP = VF / (1 + (taxa_base + spread) × prazo / 360)", example = "9756.0978")
+    @Schema(description = "Valor presente: VP = VF / (1 + Taxa Base + Spread)^(prazo_em_meses), onde prazo_em_meses = prazo_em_dias / 30", example = "9756.0978")
     private BigDecimal presentValue;
     @Schema(description = "Taxa Selic vigente no momento da precificação", example = "0.0100")
     private BigDecimal baseRate;

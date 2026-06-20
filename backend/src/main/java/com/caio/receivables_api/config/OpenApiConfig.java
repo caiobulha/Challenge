@@ -17,7 +17,7 @@ public class OpenApiConfig {
                                 API de precificação de recebíveis com suporte a DUPLICATA e CHEQUE.
 
                                 ## Fórmula de precificação
-                                `VP = VF / (1 + (taxa_base + spread) × prazo / 360)`
+                                `VP = VF / (1 + Taxa Base + Spread)^(prazo_em_meses)` onde `prazo_em_meses = prazo_em_dias / 30`
 
                                 ## Spreads por tipo
                                 - **DUPLICATA**: 1,5%
