@@ -680,7 +680,7 @@ Seções obrigatórias:
 
 ##Apos realizar manualmente todos os testes criados anteriormente, notei alguns comportamentos inesperados e os corrigi
 
-##Depois de implementar cada step do roadmap, pedia para a IA criar cenarios de testes com contextos para eu validar manualmente. Ee rate) percebi que uma rota utilizava query parameters obrigatorios, o que NA MINHA VISAO nao faz m um dos testes (listagem de exchangmuito sentido. A solucao que implementei foi: se nao for enviado nenhum query parameter, retorna as taxas mais recentes da tabela para cada par de moeda (ex: retorna USD -> BRL mais recente, EUR -> BRL mais recente, etc...)
+##Depois de implementar cada step do roadmap, pedia para a IA criar cenarios de testes com contextos para eu validar manualmente. Durante os testes percebi que uma rota utilizava query parameters obrigatorios (listagem de exchange rate), o que NA MINHA VISAO nao faz muito setido. A solucao que implementei foi: se nao for enviado nenhum query parameter, retorna as taxas mais recentes da tabela para cada par de moeda (ex: retorna USD -> BRL mais recente, EUR -> BRL mais recente, etc...)
 
 ##Quando o roadmap foi criado, foi utilizado taxas aleatorias diferentes das do arquivo, por mais que seja apenas um exemplo, preferi alterar as taxas que o roadmap sugeriu para ficar iguais a do arquivo de desafio:
 Variações de Risco (Exemplo):*
